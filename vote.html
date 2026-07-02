@@ -1,0 +1,413 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Cricket Scoreboard</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Segoe UI', Arial, sans-serif; }
+
+  body {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #e68537, #b733f5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+
+  .board {
+    background: #ffffff;
+    border-radius: 16px;
+    width: 100%;
+    max-width: 480px;
+    box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+    overflow: hidden;
+  }
+
+  .header {
+    background: linear-gradient(135deg, #e68537, #b733f5);
+    color: #fff;
+    text-align: center;
+    padding: 20px;
+  }
+
+  .header h1 {
+    font-size: 22px;
+    letter-spacing: 1px;
+  }
+
+  .header p {
+    font-size: 13px;
+    opacity: 0.8;
+    margin-top: 4px;
+  }
+
+  .score-display {
+    text-align: center;
+    padding: 25px 20px;
+    background: #f4f9f6;
+    border-bottom: 2px dashed #ddd;
+  }
+
+  .score-display .main-score {
+    font-size: 48px;
+    font-weight: 700;
+    color: #0f4c3a;
+  }
+
+  .score-display .sub-score {
+    font-size: 16px;
+    color: #555;
+    margin-top: 6px;
+  }
+
+  .stats {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1px;
+    background: #ddd;
+  }
+
+  .stat-box {
+    background: #fff;
+    padding: 16px;
+    text-align: center;
+  }
+
+  .stat-box .label {
+    font-size: 12px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+
+  .stat-box .value {
+    font-size: 22px;
+    font-weight: 700;
+    color: #0f4c3a;
+    margin-top: 4px;
+  }
+
+  .controls {
+    padding: 20px;
+  }
+
+  .controls h3 {
+    font-size: 14px;
+    color: #333;
+    margin-bottom: 10px;
+  }
+
+  .run-buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  button {
+    border: none;
+    border-radius: 8px;
+    padding: 12px 6px;
+    font-size: 15px;
+    font-weight: 600;
+    cursor: pointer;
+    transition: transform 0.1s ease, opacity 0.2s;
+  }
+
+  button:active { transform: scale(0.94); }
+
+  .run-btn {
+    background: #ffc1f2;
+    color: #000000;
+  }
+  .run-btn:hover { background: #d973cd; }
+
+  .boundary-btn.four { background: #ddeeff; color: #10508c; }
+  .boundary-btn.four:hover { background: #c3e0ff; }
+
+  .boundary-btn.six { background: #ffe9d6; color: #a34e00; }
+  .boundary-btn.six:hover { background: #ffdcb8; }
+
+  .action-buttons {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 8px;
+    margin-bottom: 12px;
+  }
+
+  .wicket-btn { background: #fde3e3; color: #a10f0f; }
+  .wicket-btn:hover { background: #fbc9c9; }
+
+  .dot-btn { background: #eee; color: #444; }
+  .dot-btn:hover { background: #ddd; }
+
+  .end-over-btn {
+    width: 100%;
+    background: #e68537;
+    color: #fff;
+    padding: 12px;
+  }
+  .end-over-btn:hover { background: #d97400; }
+
+  .reset-btn {
+    width: 100%;
+    background: transparent;
+    color: #a10f0f;
+    border: 1px solid #f0c0c0;
+    margin-top: 10px;
+    padding: 10px;
+  }
+  .reset-btn:hover { background: #fff5f5; }
+
+  .over-tracker {
+    padding: 0 20px 20px;
+  }
+
+  .over-tracker .label {
+    font-size: 12px;
+    color: #888;
+    margin-bottom: 6px;
+  }
+
+  .balls {
+    display: flex;
+    gap: 6px;
+    flex-wrap: wrap;
+  }
+
+  .ball {
+    width: 28px;
+    height: 28px;
+    border-radius: 50%;
+    background: #eee;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 11px;
+    font-weight: 700;
+    color: #555;
+  }
+
+  .ball.wicket { background: #a10f0f; color: #fff; }
+  .ball.four { background: #1c7fd6; color: #fff; }
+  .ball.six { background: #d97400; color: #fff; }
+  .ball.dot { background: #ccc; color: #666; }
+
+  #message {
+    text-align: center;
+    font-size: 13px;
+    color: #a10f0f;
+    height: 18px;
+    margin-top: -8px;
+    padding-bottom: 8px;
+  }
+</style>
+</head>
+<body>
+
+<div class="board">
+  <div class="header">
+    <h1>🏏 CRICKET SCOREBOARD</h1>
+    <p>Mini Project — Live Match Tracker</p>
+  </div>
+
+  <div class="score-display">
+    <div class="main-score" id="scoreText">0 / 0</div>
+    <div class="sub-score" id="oversText">Overs: 0.0</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat-box">
+      <div class="label">Run Rate</div>
+      <div class="value" id="runRate">0.00</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Strike Rate</div>
+      <div class="value" id="strikeRate">0.00</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Balls Faced</div>
+      <div class="value" id="ballsFaced">0</div>
+    </div>
+    <div class="stat-box">
+      <div class="label">Wickets Left</div>
+      <div class="value" id="wicketsLeft">10</div>
+    </div>
+  </div>
+
+  <div id="message"></div>
+
+  <div class="controls">
+    <h3>Add Runs</h3>
+    <div class="run-buttons">
+      <button class="run-btn" onclick="addRuns(0)">0</button>
+      <button class="run-btn" onclick="addRuns(1)">1</button>
+      <button class="run-btn" onclick="addRuns(2)">2</button>
+      <button class="run-btn" onclick="addRuns(3)">3</button>
+      <button class="boundary-btn four" onclick="addRuns(4)">4</button>
+      <button class="boundary-btn six" onclick="addRuns(6)">6</button>
+      <button class="wicket-btn" onclick="addWicket()">Wicket</button>
+      <button class="dot-btn" onclick="addRuns(0)">Dot</button>
+    </div>
+
+    <button class="end-over-btn" onclick="endOverManually()">End Over</button>
+    <button class="reset-btn" onclick="resetMatch()">Reset Match</button>
+  </div>
+
+  <div class="over-tracker">
+    <div class="label">This Over</div>
+    <div class="balls" id="ballsContainer"></div>
+  </div>
+</div>
+
+<script>
+  // ---------- VARIABLES ----------
+  let totalRuns = 0;
+  let totalWickets = 0;
+  let totalBalls = 0;        // legal balls bowled in the innings
+  let ballsInCurrentOver = 0; // resets every 6 legal balls
+  let maxWickets = 10;
+  let currentOverEvents = []; // stores this over's ball results for display
+
+  // ---------- FUNCTIONS ----------
+
+  // Calculates completed overs + balls in "overs.balls" cricket format
+  function getOversDisplay() {
+    let completedOvers = Math.floor(totalBalls / 6);
+    let remainingBalls = totalBalls % 6;
+    return completedOvers + "." + remainingBalls;
+  }
+
+  // Calculates run rate = runs / overs bowled
+  function calculateRunRate() {
+    if (totalBalls === 0) return "0.00";
+    let oversAsDecimal = totalBalls / 6;
+    let runRate = totalRuns / oversAsDecimal;
+    return runRate.toFixed(2);
+  }
+
+  // Calculates strike rate = (runs / balls faced) * 100
+  function calculateStrikeRate() {
+    if (totalBalls === 0) return "0.00";
+    let strikeRate = (totalRuns / totalBalls) * 100;
+    return strikeRate.toFixed(2);
+  }
+
+  // Updates all the text on the scoreboard
+  function updateDisplay() {
+    document.getElementById("scoreText").textContent = totalRuns + " / " + totalWickets;
+    document.getElementById("oversText").textContent = "Overs: " + getOversDisplay();
+    document.getElementById("runRate").textContent = calculateRunRate();
+    document.getElementById("strikeRate").textContent = calculateStrikeRate();
+    document.getElementById("ballsFaced").textContent = totalBalls;
+    document.getElementById("wicketsLeft").textContent = (maxWickets - totalWickets);
+    renderBalls();
+  }
+
+  // Adds a ball marker (dot/1/2/3/4/6) to the current-over tracker
+  function renderBalls() {
+    let container = document.getElementById("ballsContainer");
+    container.innerHTML = "";
+    for (let i = 0; i < currentOverEvents.length; i++) {
+      let ballDiv = document.createElement("div");
+      let event = currentOverEvents[i];
+      ballDiv.classList.add("ball");
+      if (event === "W") {
+        ballDiv.classList.add("wicket");
+      } else if (event === 4) {
+        ballDiv.classList.add("four");
+      } else if (event === 6) {
+        ballDiv.classList.add("six");
+      } else if (event === 0) {
+        ballDiv.classList.add("dot");
+      }
+      ballDiv.textContent = event;
+      container.appendChild(ballDiv);
+    }
+  }
+
+  // Shows a temporary message (e.g. "Over complete", "Innings over")
+  function showMessage(msg) {
+    let msgBox = document.getElementById("message");
+    msgBox.textContent = msg;
+    setTimeout(function () {
+      msgBox.textContent = "";
+    }, 2000);
+  }
+
+  // Called when a scoring button (0,1,2,3,4,6) is pressed
+  function addRuns(runs) {
+    if (totalWickets >= maxWickets) {
+      showMessage("Innings already over!");
+      return;
+    }
+
+    totalRuns += runs;
+    totalBalls += 1;
+    ballsInCurrentOver += 1;
+    currentOverEvents.push(runs);
+
+    checkOverComplete();
+    updateDisplay();
+  }
+
+  // Called when the Wicket button is pressed
+  function addWicket() {
+    if (totalWickets >= maxWickets) {
+      showMessage("Innings already over!");
+      return;
+    }
+
+    totalWickets += 1;
+    totalBalls += 1;
+    ballsInCurrentOver += 1;
+    currentOverEvents.push("W");
+
+    if (totalWickets >= maxWickets) {
+      showMessage("All out! Innings over.");
+    }
+
+    checkOverComplete();
+    updateDisplay();
+  }
+
+  // Checks if 6 legal balls have been bowled, and resets the over
+  function checkOverComplete() {
+    if (ballsInCurrentOver === 6) {
+      showMessage("Over complete!");
+      ballsInCurrentOver = 0;
+      currentOverEvents = [];
+    }
+  }
+
+  // Lets the user force-end an over early (e.g. for demo purposes)
+  function endOverManually() {
+    if (ballsInCurrentOver === 0) {
+      showMessage("No balls bowled yet this over.");
+      return;
+    }
+    showMessage("Over ended manually.");
+    ballsInCurrentOver = 0;
+    currentOverEvents = [];
+    updateDisplay();
+  }
+
+  // Resets the entire match back to zero
+  function resetMatch() {
+    totalRuns = 0;
+    totalWickets = 0;
+    totalBalls = 0;
+    ballsInCurrentOver = 0;
+    currentOverEvents = [];
+    showMessage("Match reset.");
+    updateDisplay();
+  }
+
+  // Initialize the board on page load
+  updateDisplay();
+</script>
+
+</body>
+</html>
